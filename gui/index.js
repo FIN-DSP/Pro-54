@@ -144,6 +144,12 @@ function defineKeyboardElement (patchConnection)
                                                      { detail: { note } }));
             }
 
+            allNotesOff()
+            {
+                for (const p of [...this.pressed]) this.press (p, false);
+                for (const el of this.keyEls.values()) el.classList.remove ("down");
+            }
+
             handleExternalMIDI (message)
             {
                 const status = (message >> 16) & 0xf0;
@@ -814,6 +820,7 @@ class Pro54PatchView extends HTMLElement
         this.midiBlink        = this.shadowRoot.getElementById ("MidiBlink");
         this.programBank      = this.shadowRoot.getElementById ("ProgramBank");
 
+        this.shadowRoot.getElementById ("panic-btn").onclick = () => this.panic();
         this.keyboardElement.addEventListener("note-down", (note) => this.sendNoteOnOffToPatch (note.detail.note, true));
         this.keyboardElement.addEventListener("note-up",   (note) => this.sendNoteOnOffToPatch (note.detail.note, false));
 
@@ -940,6 +947,24 @@ class Pro54PatchView extends HTMLElement
         main.style.transform = `scale(${scale})`;
         main.style.left = Math.max (0, (window.innerWidth  - 762 * scale) / 2) + "px";
         main.style.top  = Math.max (0, (window.innerHeight - 384 * scale) / 2) + "px";
+    }
+
+    panic()
+    {
+        // All sound / notes off on every channel, sustain + sostenuto released.
+        // The engine answers CC 120/123 with allSoundOff (voices, envelopes,
+        // delay buffer, pitch bend); CC 64/66 clear held-note state first.
+        this.keyboardElement?.allNotesOff?.();
+        if (this.patchConnection)
+        {
+            for (let ch = 0; ch < 16; ch++)
+                for (const cc of [64, 66, 120, 123])
+                    this.patchConnection.sendMIDIInputEvent ("midiIn", ((0xb0 | ch) << 16) | (cc << 8));
+            this.patchConnection.sendEventOrValue?.("ModWheel", 0);
+            this.patchConnection.sendEventOrValue?.("PitchBend", 50);
+        }
+        this.modWheelElement?.setCurrentValue?.(0);
+        this.pitchBendElement?.setCurrentValue?.(50);
     }
 
     sendNoteOnOffToPatch (note, isOn)
@@ -1289,6 +1314,14 @@ class Pro54PatchView extends HTMLElement
 #program-selector { display:none; }
 #program-list-btn { position:absolute; left:360px; top:204px; width:140px; height:16px; z-index:6;
   background:transparent; border:none; cursor:pointer; padding:0; }
+#panic-btn { position:absolute; left:688px; top:202px; width:58px; height:18px; z-index:6;
+  background:linear-gradient(180deg,color-mix(in srgb, var(--surface,#161616) 82%, #fff 18%),color-mix(in srgb, var(--surface,#161616) 88%, #000 12%));
+  color:var(--line,#e02020); border:1px solid color-mix(in srgb, var(--line,#e02020) 75%, #000); border-radius:3px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28), inset 0 -2px 4px rgba(0,0,0,.55), 0 1px 3px rgba(0,0,0,.6);
+  font-family:Orbitron, Helvetica, Arial, sans-serif; font-size:9px; font-weight:800; letter-spacing:.14em;
+  text-align:center; cursor:pointer; padding:0; }
+#panic-btn:hover { border-color:var(--line,#e02020); color:var(--text,#f2f2f2); }
+#panic-btn:active { transform:translateY(1px); filter:brightness(1.25); }
 #program-list-btn::after { content:"▾"; position:absolute; right:4px; top:50%; transform:translateY(-52%);
   color:#ff3524; font-size:10px; text-shadow:0 0 6px rgba(255,50,30,.9); }
 
@@ -1424,6 +1457,7 @@ class Pro54PatchView extends HTMLElement
     <pro54-grey-button    id="TestTone"                 min-value="0"  max-value="1"     label="Test Tone"></pro54-grey-button>
 
     <pro54-program-bank id="ProgramBank"></pro54-program-bank>
+    <button id="panic-btn" type="button" title="Panic - all notes / sound off">PANIC</button>
     <pro54-midi-light id="MidiBlink" min-value="0" max-value="1" label="Midi Blink"></pro54-midi-light>
     <pro54-keyboard id="Keyboard"></pro54-keyboard>
     <pro54-bpf id="BPF" min-value="0"  max-value="1" label="BPF"></pro54-bpf>

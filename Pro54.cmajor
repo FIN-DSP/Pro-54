@@ -485,6 +485,7 @@ processor Engine
         if (e.control == 1) setModWheel (e.value);
         else if (e.control == 64) setSustain (e.value);
         else if (e.control == 66) setSostenuto (e.value);
+        else if (e.control == 120 || e.control == 123) panic(); // all sound / notes off
     }
 
     event FilterVersion (float n)              { filterVersion = n > 0.6f ? 2 : (n < 0.3f ? 0 : 1); }
@@ -1919,6 +1920,14 @@ processor Engine
         }
 
         youngestOffVoice = v;
+    }
+
+    void panic()
+    {
+        sustainActive = false;
+        sostenutoActive = false;
+        setModWheel (0.0f);
+        allSoundOff();
     }
 
     void allSoundOff()
