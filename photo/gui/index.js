@@ -978,6 +978,15 @@ class Pro54PatchView extends HTMLElement
         this.shadowRoot.getElementById ("FilterVersion").setBPFElement (this.shadowRoot.getElementById ("BPF"));
         this.fitToWindow();
         window.addEventListener ("resize", () => this.fitToWindow());
+        if (window.ResizeObserver)
+        {
+            this._fitObserver = new ResizeObserver (() => this.fitToWindow());
+            this._fitObserver.observe (document.documentElement);
+            this._fitObserver.observe (this);
+        }
+        requestAnimationFrame (() => this.fitToWindow());
+        for (const ms of [50, 200, 500, 1000, 2000])
+            setTimeout (() => this.fitToWindow(), ms);
     }
 
     connectedCallback()
@@ -1021,11 +1030,12 @@ class Pro54PatchView extends HTMLElement
     {
         const main = this.shadowRoot.getElementById ("main");
         if (! main) return;
-        const w = document.documentElement.clientWidth  || window.innerWidth;
-        const h = document.documentElement.clientHeight || window.innerHeight;
+        const w = Math.max (document.documentElement.clientWidth  || 0, window.innerWidth  || 0);
+        const h = Math.max (document.documentElement.clientHeight || 0, window.innerHeight || 0);
+        if (! (w > 10 && h > 10)) return; // viewport not sized yet; refit fires below
         // 2px inset: exact-edge scaling can round past the viewport at
         // some DPI/editor sizes and summon a scrollbar. Never scroll.
-        const scale = Math.min ((w - 2) / 762, (h - 2) / 384);
+        const scale = Math.max (0.1, Math.min (4, Math.min ((w - 2) / 762, (h - 2) / 384)));
         main.style.transform = `scale(${scale})`;
         main.style.left = Math.max (0, (w - 762 * scale) / 2) + "px";
         main.style.top  = Math.max (0, (h - 384 * scale) / 2) + "px";
@@ -1085,7 +1095,7 @@ class Pro54PatchView extends HTMLElement
 
 :host {
   background-color: black;
-  position: absolute; inset: 0;
+  position: relative;
   display: block;
   width: 100%; height: 100%;
   overflow: hidden;
@@ -1096,7 +1106,7 @@ class Pro54PatchView extends HTMLElement
 }
 
 #main {
-  position: absolute;
+  position: fixed;
   overflow: hidden;
   scrollbar-width: none;
   left: 0; top: 0;
