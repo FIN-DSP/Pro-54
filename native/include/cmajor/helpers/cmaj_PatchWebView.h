@@ -143,7 +143,7 @@ static constexpr auto cmajor_patch_gui_html = R"(
   * { box-sizing: border-box; padding: 0; margin: 0; border: 0; }
   html { background: black; overflow: hidden; }
   body { display: block; position: absolute; width: 100%; height: 100%; color: white; font-family: Monaco, Consolas, monospace; }
-  #cmaj-view-container { display: block; position: relative; width: 100%; height: 100%; overflow: auto; }
+  #cmaj-view-container { display: block; position: relative; width: 100%; height: 100%; overflow: hidden; }
   #cmaj-error-text { display: block; position: relative; width: 100%; height: 100%; padding: 1rem; text-wrap: wrap; }
 </style>
 
