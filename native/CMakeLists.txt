@@ -61,6 +61,8 @@ function(add_pro54_edition target product plugin_name version description src)
         ${CMAKE_CURRENT_SOURCE_DIR}/include
         ${CMAKE_CURRENT_SOURCE_DIR}/include/choc)
     target_compile_definitions(${target} PRIVATE
+        NOMINMAX=1
+        WIN32_LEAN_AND_MEAN=1
         $<$<CONFIG:Debug>:DEBUG=1>
         $<$<CONFIG:Debug>:CMAJ_ENABLE_ALLOCATION_CHECKER=1>
         CMAJ_ENABLE_WEBVIEW_DEV_TOOLS=0

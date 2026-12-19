@@ -1004,8 +1004,8 @@ protected:
         void childBoundsChanged (Component*) override
         {
             if (! isResizing && patchWebViewHolder->isVisible())
-                setSize (std::max (50, patchWebViewHolder->getWidth()),
-                         std::max (50, patchWebViewHolder->getHeight() + DerivedType::extraCompHeight));
+                setSize ((std::max) (50, patchWebViewHolder->getWidth()),
+                         (std::max) (50, patchWebViewHolder->getHeight() + DerivedType::extraCompHeight));
         }
 
         void resized() override
