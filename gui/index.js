@@ -757,18 +757,33 @@ class Pro54PatchView extends HTMLElement
   transform: scale(1.5);
   transform-origin: 0% 0%;
 }
-.section { position:absolute; border:1px solid var(--line); background:var(--surface); opacity:.92; }
+.section { position:absolute; border:1px solid var(--line); background:linear-gradient(165deg, rgba(255,255,255,.10), transparent 38%, rgba(0,0,0,.28) 100%), repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 2px, transparent 2px 4px), var(--surface); box-shadow:inset 0 1px 0 rgba(255,255,255,.22), inset 0 -8px 14px rgba(0,0,0,.35), 0 2px 6px rgba(0,0,0,.55); border-radius:4px; }
 .section-title { position:absolute; font-size:8px; letter-spacing:.12em; color:var(--heading); font-weight:700; }
 #skin-bar { position:absolute; left:0; right:0; top:0; height:24px; display:flex; gap:6px; align-items:center; z-index:5; padding:0 10px; box-sizing:border-box; border-bottom:1px solid var(--line); background:var(--surface); } #skin-bar .notaff { position:absolute; left:50%; transform:translateX(-50%); color:#ffffff; font-size:9px; letter-spacing:.08em; white-space:nowrap; } #skin-bar .skin-wrap { margin-left:auto; display:flex; gap:6px; align-items:center; }
 #skin-bar .brand { font-size:11px; font-weight:800; letter-spacing:.14em; color:var(--heading); }
 #skin-select { background:var(--surface); color:var(--text); border:1px solid var(--line); font-size:10px; padding:2px; max-width:180px; }
-.css-knob { width:100%; height:100%; border-radius:50%; background:radial-gradient(circle at 50% 50%, #c8ccd2 0 38%, #2a2d33 40% 72%, #101114 100%); border:2px solid var(--line); position:relative; box-sizing:border-box; }
-.css-pointer { position:absolute; left:50%; top:50%; width:2px; height:42%; background:var(--mark-bg, var(--line)); transform-origin:50% 0%; margin-left:-1px; }
-.wheel .css-knob { border-radius:4px; height:28px; }
-.css-button { width:100%; height:100%; border:1px solid var(--line); background:var(--surface); box-sizing:border-box; border-radius:2px; }
+.css-knob { width:100%; height:100%; border-radius:50%; background:
+  radial-gradient(circle at 35% 30%, rgba(255,255,255,.95) 0 12%, rgba(255,255,255,.25) 28%, transparent 45%),
+  repeating-conic-gradient(from 0deg, #3a3e46 0deg 6deg, #14161a 6deg 12deg),
+  radial-gradient(circle at 50% 50%, #d7dbe1 0 34%, #6a7078 52%, #22252b 78%, #0b0c0e 100%);
+  border:1px solid rgba(0,0,0,.85); box-shadow:0 3px 6px rgba(0,0,0,.75), inset 0 1px 2px rgba(255,255,255,.55), inset 0 -3px 5px rgba(0,0,0,.65), 0 0 0 2px var(--line); position:relative; box-sizing:border-box; }
+.css-knob::after { content:""; position:absolute; inset:22%; border-radius:50%; background:radial-gradient(circle at 38% 32%, #ffffff 0 18%, #c9ced6 45%, #7d838d 78%, #3c4048 100%); box-shadow:inset 0 1px 2px rgba(255,255,255,.9), inset 0 -2px 4px rgba(0,0,0,.45), 0 1px 3px rgba(0,0,0,.6); }
+.css-pointer { position:absolute; left:50%; top:50%; width:2px; height:42%; background:#111; box-shadow:0 0 2px rgba(255,255,255,.8); transform-origin:50% 0%; margin-left:-1px; z-index:2; }
+.wheel .css-knob { width:100%; height:100%; border-radius:50%; background:
+  radial-gradient(circle at 35% 30%, rgba(255,255,255,.95) 0 12%, rgba(255,255,255,.25) 28%, transparent 45%),
+  repeating-conic-gradient(from 0deg, #3a3e46 0deg 6deg, #14161a 6deg 12deg),
+  radial-gradient(circle at 50% 50%, #d7dbe1 0 34%, #6a7078 52%, #22252b 78%, #0b0c0e 100%);
+  border:1px solid rgba(0,0,0,.85); box-shadow:0 3px 6px rgba(0,0,0,.75), inset 0 1px 2px rgba(255,255,255,.55), inset 0 -3px 5px rgba(0,0,0,.65), 0 0 0 2px var(--line); position:relative; box-sizing:border-box; }
+.css-knob::after { content:""; position:absolute; inset:22%; border-radius:50%; background:radial-gradient(circle at 38% 32%, #ffffff 0 18%, #c9ced6 45%, #7d838d 78%, #3c4048 100%); box-shadow:inset 0 1px 2px rgba(255,255,255,.9), inset 0 -2px 4px rgba(0,0,0,.45), 0 1px 3px rgba(0,0,0,.6); }
+.css-button { width:100%; height:100%; border:1px solid rgba(0,0,0,.8); background:linear-gradient(180deg,#4a4f58 0%,#23262c 45%,#101216 100%); box-shadow:0 2px 4px rgba(0,0,0,.7), inset 0 1px 1px rgba(255,255,255,.45), inset 0 -2px 3px rgba(0,0,0,.6), 0 0 0 1px var(--line); box-sizing:border-box; border-radius:3px; }
 .css-button.on { background:var(--mark-bg, var(--line)); }
-.programDigit .css-knob, .voices .css-knob { border-radius:2px; }
-.midiBlink .css-button { border-radius:50%; }
+.programDigit .css-knob, .voices .css-knob { width:100%; height:100%; border-radius:50%; background:
+  radial-gradient(circle at 35% 30%, rgba(255,255,255,.95) 0 12%, rgba(255,255,255,.25) 28%, transparent 45%),
+  repeating-conic-gradient(from 0deg, #3a3e46 0deg 6deg, #14161a 6deg 12deg),
+  radial-gradient(circle at 50% 50%, #d7dbe1 0 34%, #6a7078 52%, #22252b 78%, #0b0c0e 100%);
+  border:1px solid rgba(0,0,0,.85); box-shadow:0 3px 6px rgba(0,0,0,.75), inset 0 1px 2px rgba(255,255,255,.55), inset 0 -3px 5px rgba(0,0,0,.65), 0 0 0 2px var(--line); position:relative; box-sizing:border-box; }
+.css-knob::after { content:""; position:absolute; inset:22%; border-radius:50%; background:radial-gradient(circle at 38% 32%, #ffffff 0 18%, #c9ced6 45%, #7d838d 78%, #3c4048 100%); box-shadow:inset 0 1px 2px rgba(255,255,255,.9), inset 0 -2px 4px rgba(0,0,0,.45), 0 1px 3px rgba(0,0,0,.6); }
+.midiBlink .css-button { width:100%; height:100%; border:1px solid rgba(0,0,0,.8); background:linear-gradient(180deg,#4a4f58 0%,#23262c 45%,#101216 100%); box-shadow:0 2px 4px rgba(0,0,0,.7), inset 0 1px 1px rgba(255,255,255,.45), inset 0 -2px 3px rgba(0,0,0,.6), 0 0 0 1px var(--line); box-sizing:border-box; border-radius:3px; }
 
 .control {
   display: block;
