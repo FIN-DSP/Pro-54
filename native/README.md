@@ -8,11 +8,8 @@ CMake project.
 - `2d/cmajor_plugin.cpp` — generated from `../Pro54.cmajorpatch`
 - `photo/cmajor_plugin.cpp` — generated from `../photo/Pro54.cmajorpatch`
 - `include/` — Cmajor + choc headers the generated code needs
-- The DSP source itself is `../Pro54.cmajor`, from upstream
-  `cmajor-lang/cmajor` `examples/patches/Pro54/Pro54.cmajor`, with one
-  FIN-DSP addition: CC 120/123 (all sound / notes off) calls `panic()`,
-  wired to the panel PANIC button. The generated `cmajor_plugin.cpp`
-  files carry the same change (`Engine__panic`), hand-mirrored.
+- The DSP source itself is `../Pro54.cmajor`, byte-identical to upstream
+  `cmajor-lang/cmajor` `examples/patches/Pro54/Pro54.cmajor`.
 
 ## Windows (MSVC)
 

@@ -44,9 +44,6 @@ struct PatchWebView  : public PatchView
     /// view element is added to its parent element.
     std::string extraSetupCode;
 
-    /// FIN-DSP: GUI SIZE menu -> native editor window resize (width, height).
-    std::function<void (int, int)> onEditorSizeRequest;
-
     /// Map a file extension (".html", ".js") to a MIME type (i.e. "text/html", "text/javascript").
     /// A default implementation is provided, but it is non-exhaustive. If a custom mapping function is given,
     /// it will be called first, falling back to the default implementation if an empty result is returned.
@@ -106,13 +103,6 @@ inline PatchWebView::PatchWebView (Patch& p, const PatchManifest::View& view)
 
         (void) boundOK;
         CMAJ_ASSERT (boundOK);
-
-        w.bind ("pro54_setEditorSize", [this] (const choc::value::ValueView& args) -> choc::value::Value
-        {
-            if (onEditorSizeRequest && args.isArray() && args.size() >= 2)
-                onEditorSizeRequest ((int) args[0].getWithDefault<double> (0), (int) args[1].getWithDefault<double> (0));
-            return {};
-        });
     };
 
     webview = std::make_unique<choc::ui::WebView> (options);
@@ -133,9 +123,6 @@ inline choc::ui::WebView& PatchWebView::getWebView()
 
 inline void PatchWebView::setStatusMessage (const std::string& newMessage)
 {
-    if (newMessage.empty())
-        return;
-
     getWebView().evaluateJavascript ("window.setStatusMessage (" + choc::json::getEscapedQuotedString (newMessage) + ")");
 }
 
@@ -154,10 +141,9 @@ static constexpr auto cmajor_patch_gui_html = R"(
 
 <style>
   * { box-sizing: border-box; padding: 0; margin: 0; border: 0; }
-  html { background: black; overflow: hidden; scrollbar-width: none; }
-  body { display: block; position: absolute; width: 100%; height: 100%; overflow: hidden; scrollbar-width: none; color: white; font-family: Monaco, Consolas, monospace; }
-  #cmaj-view-container { display: block; position: relative; width: 100%; height: 100%; overflow: hidden; scrollbar-width: none; }
-  ::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+  html { background: black; overflow: hidden; }
+  body { display: block; position: absolute; width: 100%; height: 100%; color: white; font-family: Monaco, Consolas, monospace; }
+  #cmaj-view-container { display: block; position: relative; width: 100%; height: 100%; overflow: auto; }
   #cmaj-error-text { display: block; position: relative; width: 100%; height: 100%; padding: 1rem; text-wrap: wrap; }
 </style>
 
@@ -207,7 +193,6 @@ $EXTRA_SETUP_CODE$
 
 window.setStatusMessage = (newMessage) =>
 {
-    if (! newMessage) return; // empty status must never wipe a live view (black panel)
     isViewActive = false;
     container.innerHTML = `<pre id="cmaj-error-text">${newMessage}</pre>`;
 };
@@ -258,10 +243,7 @@ async function initialisePatch()
     patchConnection.requestStatusUpdate();
 }
 
-window.addEventListener ("error", e => { if (! isViewActive) window.setStatusMessage ("GUI error: " + (e.message || e.type)); });
-window.addEventListener ("unhandledrejection", e => { if (! isViewActive) window.setStatusMessage ("GUI error: " + (e.reason?.message || e.reason || "unknown")); });
-
-initialisePatch().catch (e => window.setStatusMessage ("GUI error: " + (e?.message || e)));
+initialisePatch();
 
 
 </script>

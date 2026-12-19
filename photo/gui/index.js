@@ -144,12 +144,6 @@ function defineKeyboardElement (patchConnection)
                                                      { detail: { note } }));
             }
 
-            allNotesOff()
-            {
-                for (const p of [...this.pressed]) this.press (p, false);
-                for (const el of this.keyEls.values()) el.classList.remove ("down");
-            }
-
             handleExternalMIDI (message)
             {
                 const status = (message >> 16) & 0xf0;
@@ -181,8 +175,6 @@ class Pro54Button extends HTMLElement
 
     connectedCallback()
     {
-        if (this._pressBound) return;
-        this._pressBound = true;
         this.addEventListener ('mousedown', this.buttonPress);
         this.addEventListener ('touchstart', this.buttonPress, {passive:false});
     }
@@ -228,8 +220,6 @@ class Pro54ImageStrip extends HTMLElement
     }
     connectedCallback()
     {
-        if (this._dragBound) return;
-        this._dragBound = true;
         if (! this.body) {
             this.innerHTML = `<div class="css-knob"><div class="css-pointer"></div></div>`;
             this.body = this.children[0]; this.pointer = this.body.children[0];
@@ -240,18 +230,12 @@ class Pro54ImageStrip extends HTMLElement
             const min = parseFloat (this.getAttribute ("min-value") ?? 0);
             const max = parseFloat (this.getAttribute ("max-value") ?? 100);
             const startY = (e.touches ? e.touches[0].clientY : e.clientY);
-            const startX = (e.touches ? e.touches[0].clientX : e.clientX);
             const startV = this.currentValue;
             this.onStartDrag?.();
-            if (this.clickOnly) return; // e.g. FilterVersion cycles on click, no continuous drag
             const move = ev => {
                 const y = (ev.touches ? ev.touches[0].clientY : ev.clientY);
-                const x = (ev.touches ? ev.touches[0].clientX : ev.clientX);
-                const travel = ev.shiftKey ? 600 : 150; // shift = fine
-                let v = startV + ((startY - y) + (x - startX) * 0.5) / travel * (max - min);
+                let v = startV + (startY - y) / 150 * (max - min);
                 v = Math.max (min, Math.min (max, v));
-                if (this.classList.contains ("programDigit") || this.classList.contains ("voices"))
-                    v = Math.round (v);
                 this.setCurrentValue (v);
                 this.onValueDragged?.(v);
             };
@@ -263,21 +247,6 @@ class Pro54ImageStrip extends HTMLElement
         };
         this.addEventListener ("mousedown", drag);
         this.addEventListener ("touchstart", drag, {passive:false});
-        this.addEventListener ("wheel", e => {
-            if (this.clickOnly) return;
-            e.preventDefault();
-            const min = parseFloat (this.getAttribute ("min-value") ?? 0);
-            const max = parseFloat (this.getAttribute ("max-value") ?? 100);
-            const step = (max - min) / (e.shiftKey ? 500 : 50);
-            let v = this.currentValue + (e.deltaY < 0 ? step : -step);
-            v = Math.max (min, Math.min (max, v));
-            if (this.classList.contains ("programDigit") || this.classList.contains ("voices"))
-                v = Math.round (v);
-            this.onStartDrag?.();
-            this.setCurrentValue (v);
-            this.onValueDragged?.(v);
-            this.onEndDrag?.();
-        }, {passive:false});
     }
     setPatchConnection (patchConnection)
     {
@@ -380,7 +349,6 @@ class Pro54FilterElement extends Pro54ImageStrip
                  numImagesPerStrip : 3,
                  imageHeightPixels : 28,
                  sensitivity : 100 });
-        this.clickOnly = true;
     }
 
     onStartDrag()
@@ -557,8 +525,6 @@ class Pro54ProgramBank extends HTMLElement
 <pro54-program-name id="PatchName"></pro54-program-name>
 
 <select id="program-selector"></select>
-<button id="program-list-btn" type="button" title="Program list"></button>
-<div id="program-list" class="pro54-dropdown-list" hidden></div>
 `;
 
         for (let child of this.children)
@@ -580,19 +546,6 @@ class Pro54ProgramBank extends HTMLElement
         this.bankButton    = this.querySelector ("#ProgrammerBank");
         this.patchName     = this.querySelector ("#PatchName");
         this.patchSelect   = this.querySelector ("#program-selector");
-        this.programListBtn = this.querySelector ("#program-list-btn");
-        this.programList    = this.querySelector ("#program-list");
-        this.programListBtn.onclick = e => {
-            e.stopPropagation();
-            this.programList.hidden = ! this.programList.hidden;
-            if (! this.programList.hidden)
-                this.programList.querySelector (".selected")?.scrollIntoView ({ block: "center" });
-        };
-        this.addEventListener ("mousedown", e => {
-            if (! this.programList.hidden && ! e.composedPath().includes (this.programList)
-                && ! e.composedPath().includes (this.programListBtn))
-                this.programList.hidden = true;
-        });
 
         this.lastKnownProgramID = 0;
         this.fileButtonValue = 0;
@@ -610,8 +563,6 @@ class Pro54ProgramBank extends HTMLElement
         this.recordButton.buttonPress = e => {
             this.recordButtonValue = (this.recordButtonValue == 0) ? 1 : 0;
             this.patchSelect.hidden = (this.recordButtonValue == 1);
-            this.programListBtn.hidden = (this.recordButtonValue == 1);
-            if (this.recordButtonValue == 1) this.programList.hidden = true;
 
             patchConnection.sendStoredStateValue ("recordEnabled", this.recordButtonValue);
             this.updateValues();
@@ -713,7 +664,6 @@ class Pro54ProgramBank extends HTMLElement
         this.bankButton.setCurrentValue (this.bankButtonValue);
 
         this.patchSelect.selectedIndex = presets.getIndexOfID (programID);
-        this.syncProgramListSelection?.();
 
         let currentSelectedButton = 0;
 
@@ -748,34 +698,14 @@ class Pro54ProgramBank extends HTMLElement
 
     initialisePatchList (patchNames)
     {
-        this.programList.innerHTML = "";
         for (const patch of patchNames)
         {
             const opt = document.createElement ("option");
             opt.value = patch.id;
             opt.text = patch.id + ": " + patch.name;
             this.patchSelect.add (opt);
-
-            const item = document.createElement ("div");
-            item.className = "pro54-dropdown-item";
-            item.dataset.program = patch.id;
-            item.textContent = patch.id + ": " + patch.name;
-            item.onclick = () => {
-                this.programList.hidden = true;
-                this.setNewProgramID (patch.id ^ 0);
-            };
-            this.programList.appendChild (item);
         }
-        this.syncProgramListSelection();
     }
-
-    syncProgramListSelection()
-    {
-        if (! this.programList) return;
-        for (const item of this.programList.children)
-            item.classList.toggle ("selected", (item.dataset.program ^ 0) === this.lastKnownProgramID);
-    }
-
 }
 
 //==============================================================================
@@ -811,18 +741,6 @@ class Pro54PatchView extends HTMLElement
             this.midiBlink?.handleExternalMIDI (message.message);
         };
 
-        // No scrollbars ever: the WebView page's default body margin plus the
-        // fixed-size host element overflowed the editor by a few px, which is
-        // what put scrollbars on the panel. The panel scales to fit instead.
-        for (const el of [document.documentElement, document.body])
-            if (el) { el.style.margin = "0"; el.style.padding = "0";
-                      el.style.width = "100%"; el.style.height = "100%";
-                      el.style.overflow = "hidden"; el.style.background = "#000"; }
-        this.style.display = "block";
-        this.style.width = "100%"; this.style.height = "100%";
-        this.style.overflow = "hidden";
-        if (this.parentElement) this.parentElement.style.overflow = "hidden";
-
         this.shadowRoot.addEventListener ("contextmenu", (event) => event.preventDefault());
         this.shadowRoot.addEventListener ('touchstart',  (event) => event.preventDefault(), {passive:false});
 
@@ -832,7 +750,6 @@ class Pro54PatchView extends HTMLElement
         this.midiBlink        = this.shadowRoot.getElementById ("MidiBlink");
         this.programBank      = this.shadowRoot.getElementById ("ProgramBank");
 
-        this.shadowRoot.getElementById ("panic-btn").onclick = () => this.panic();
         this.keyboardElement.addEventListener("note-down", (note) => this.sendNoteOnOffToPatch (note.detail.note, true));
         this.keyboardElement.addEventListener("note-up",   (note) => this.sendNoteOnOffToPatch (note.detail.note, false));
 
@@ -843,8 +760,11 @@ class Pro54PatchView extends HTMLElement
 
         const woodenPanel = this.shadowRoot.getElementById ("pro54-wooden-panel");
         woodenPanel.onclick = () => this.showAboutBox();
-        const skinBtn = this.shadowRoot.getElementById ("skin-select-btn");
-        const skinList = this.shadowRoot.getElementById ("skin-list");
+        const skinSelect = this.shadowRoot.getElementById ("skin-select");
+        for (const name of Object.keys (THEMES)) {
+            const opt = document.createElement ("option");
+            opt.value = name; opt.text = name; skinSelect.add (opt);
+        }
         const applySkin = name => {
             const vars = THEMES[name] || THEMES["fin-dsp"];
             const main = this.shadowRoot.getElementById ("main");
@@ -853,91 +773,11 @@ class Pro54PatchView extends HTMLElement
             main.classList.toggle ("porcelain2", name === "porcelain-teardrop-face-ii");
             try { localStorage.setItem ("pro54-skin", name); } catch (e) {}
         };
-        let currentSkin = "fin-dsp";
-        const setSkin = name => {
-            if (! THEMES[name]) name = "fin-dsp";
-            currentSkin = name;
-            skinBtn.textContent = name;
-            for (const item of skinList.children)
-                item.classList.toggle ("selected", item.dataset.skin === name);
-            applySkin (name);
-        };
-        for (const name of Object.keys (THEMES)) {
-            const item = document.createElement ("div");
-            item.className = "pro54-dropdown-item";
-            item.dataset.skin = name;
-            item.textContent = name;
-            item.onclick = () => { skinList.hidden = true; setSkin (name); };
-            skinList.appendChild (item);
-        }
-        skinBtn.onclick = e => {
-            e.stopPropagation();
-            skinList.hidden = ! skinList.hidden;
-            if (! skinList.hidden)
-                skinList.querySelector (".selected")?.scrollIntoView ({ block: "center" });
-        };
-        this.shadowRoot.addEventListener ("mousedown", e => {
-            if (! skinList.hidden && ! e.composedPath().includes (skinList)
-                && ! e.composedPath().includes (skinBtn))
-                skinList.hidden = true;
-        });
+        skinSelect.onchange = () => applySkin (skinSelect.value);
         let saved = "fin-dsp";
         try { saved = localStorage.getItem ("pro54-skin") || saved; } catch (e) {}
-        setSkin (saved);
-
-        // SIZE menu: click a size, the native editor window resizes to it
-        // (drag-rescale from the bottom-right corner still works). Default is
-        // the original Pro-54 size, 762x384 panel at 150% = 1143x576.
-        // The chosen size is saved by the plugin state (last session size).
-        const sizeBtn = this.shadowRoot.getElementById ("size-select-btn");
-        const sizeList = this.shadowRoot.getElementById ("size-list");
-        const SIZES = [
-            ["Default 1143x576", 1143, 576],
-            ["50%", 381, 192], ["75%", 572, 288], ["100%", 762, 384],
-            ["125%", 953, 480], ["150%", 1143, 576], ["200%", 1524, 768],
-            ["80% screen", 0, 0],
-        ];
-        let currentSize = "Default 1143x576";
-        try { currentSize = localStorage.getItem ("pro54-size") || currentSize; } catch (e) {}
-        const setSizeLabel = label => {
-            currentSize = label;
-            sizeBtn.textContent = label.replace ("Default ", "Default ");
-            for (const item of sizeList.children)
-                item.classList.toggle ("selected", item.dataset.size === label);
-            try { localStorage.setItem ("pro54-size", label); } catch (e) {}
-        };
-        for (const [label, w, h] of SIZES) {
-            const item = document.createElement ("div");
-            item.className = "pro54-dropdown-item";
-            item.dataset.size = label;
-            item.textContent = label;
-            item.onclick = () => {
-                sizeList.hidden = true;
-                let width = w, height = h;
-                if (label === "80% screen") {
-                    const aw = (window.screen?.availWidth  || 1920) * 0.8;
-                    const ah = (window.screen?.availHeight || 1080) * 0.8;
-                    width = Math.round (Math.min (aw, ah * 762 / 384));
-                    height = Math.round (width * 384 / 762);
-                }
-                setSizeLabel (label);
-                // Native editor resize (bound in cmaj_PatchWebView); in a plain
-                // browser there is no host window, so this is a no-op there.
-                window.pro54_setEditorSize?.(width, height);
-            };
-            sizeList.appendChild (item);
-        }
-        setSizeLabel (currentSize);
-        sizeBtn.onclick = e => {
-            e.stopPropagation();
-            sizeList.hidden = ! sizeList.hidden;
-            if (! sizeList.hidden) skinList.hidden = true;
-        };
-        this.shadowRoot.addEventListener ("mousedown", e => {
-            if (! sizeList.hidden && ! e.composedPath().includes (sizeList)
-                && ! e.composedPath().includes (sizeBtn))
-                sizeList.hidden = true;
-        });
+        if (THEMES[saved]) skinSelect.value = saved;
+        applySkin (skinSelect.value);
 
         // Engraved short labels under every knob/button
         const SHORT = { PolyModFilterEnv:"F.ENV", PolyModOscB:"OSC B", PolyModFreqA:"FRQ A",
@@ -976,32 +816,10 @@ class Pro54PatchView extends HTMLElement
         };
 
         this.shadowRoot.getElementById ("FilterVersion").setBPFElement (this.shadowRoot.getElementById ("BPF"));
-        this.fitToWindow();
-        window.addEventListener ("resize", () => this.fitToWindow());
-        if (window.ResizeObserver)
-        {
-            this._fitObserver = new ResizeObserver (() => this.fitToWindow());
-            this._fitObserver.observe (document.documentElement);
-            this._fitObserver.observe (this);
-        }
-        requestAnimationFrame (() => this.fitToWindow());
-        for (const ms of [50, 200, 500, 1000, 2000])
-            setTimeout (() => this.fitToWindow(), ms);
     }
 
     connectedCallback()
     {
-        // The holder sets this element to the manifest px size (1143x576)
-        // after the constructor; at any smaller editor size that overflowed
-        // the overflow:auto container and put scrollbars on the panel.
-        // Re-assert 100% here: the panel scales to fit, never scrolls.
-        this.style.width = "100%"; this.style.height = "100%";
-        this.style.overflow = "hidden";
-        for (let el = this.parentElement; el; el = el.parentElement)
-            el.style.overflow = "hidden";
-        if (document.body) document.body.style.overflow = "hidden";
-        if (document.documentElement) document.documentElement.style.overflow = "hidden";
-        this.fitToWindow();
         this.buildLabels?.();
         this.patchConnection.addAllParameterListener (this.parameterListener);
         this.patchConnection.addEndpointListener ("midiIn", this.midiListener);
@@ -1021,40 +839,8 @@ class Pro54PatchView extends HTMLElement
 
     getScaleFactorLimits()
     {
-        // The panel fits itself to the window (see fitToWindow); the holder must not scale it again.
-        return undefined; // no holder scaling; panel fits itself, CSS-centred
-    }
-
-    fitToWindow()
-    {
-        const main = this.shadowRoot.getElementById ("main");
-        if (! main) return;
-        const w = Math.max (document.documentElement.clientWidth  || 0, window.innerWidth  || 0);
-        const h = Math.max (document.documentElement.clientHeight || 0, window.innerHeight || 0);
-        if (! (w > 10 && h > 10)) return; // viewport not sized yet; refit fires below
-        // 2px inset: exact-edge scaling can round past the viewport at
-        // some DPI/editor sizes and summon a scrollbar. Never scroll.
-        const scale = Math.max (0.1, Math.min (4, Math.min ((w - 2) / 762, (h - 2) / 384)));
-        main.style.left = "50%"; main.style.top = "50%";
-        main.style.transform = `translate(-50%,-50%) scale(${scale})`;
-    }
-
-    panic()
-    {
-        // All sound / notes off on every channel, sustain + sostenuto released.
-        // The engine answers CC 120/123 with allSoundOff (voices, envelopes,
-        // delay buffer, pitch bend); CC 64/66 clear held-note state first.
-        this.keyboardElement?.allNotesOff?.();
-        if (this.patchConnection)
-        {
-            for (let ch = 0; ch < 16; ch++)
-                for (const cc of [64, 66, 120, 123])
-                    this.patchConnection.sendMIDIInputEvent ("midiIn", ((0xb0 | ch) << 16) | (cc << 8));
-            this.patchConnection.sendEventOrValue?.("ModWheel", 0);
-            this.patchConnection.sendEventOrValue?.("PitchBend", 50);
-        }
-        this.modWheelElement?.setCurrentValue?.(0);
-        this.pitchBendElement?.setCurrentValue?.(50);
+        return { minScale: 0.50,
+                 maxScale: 1.25 };
     }
 
     sendNoteOnOffToPatch (note, isOn)
@@ -1094,27 +880,21 @@ class Pro54PatchView extends HTMLElement
 :host {
   background-color: black;
   position: relative;
-  display: block;
-  width: 100%; height: 100%;
-  overflow: hidden;
-  scrollbar-width: none;
 
   /* Stops touch-screen browsers flashing a highlight over whatever element handles a tap */
   -webkit-tap-highlight-color: transparent;
 }
 
 #main {
-  position: absolute;
-  overflow: hidden;
-  scrollbar-width: none;
-  left: 50%; top: 50%;
+  position: relative;
   color: var(--text, #f2f2f2);
   border: 1px solid #000;
+  outline: 1px solid color-mix(in srgb, var(--line, #e02020) 55%, #000);
   font-family: Orbitron, Helvetica, Arial, sans-serif;
   width: 762px;
   height: 384px;
-  transform: translate(-50%,-50%) scale(1.35);
-  transform-origin: 50% 50%;
+  transform: scale(1.5);
+  transform-origin: 0% 0%;
   background:
     linear-gradient(172deg, rgba(255,255,255,.14) 0%, rgba(255,255,255,.02) 26%, rgba(0,0,0,.06) 58%, rgba(0,0,0,.34) 100%),
     repeating-linear-gradient(90deg, rgba(255,255,255,.028) 0 1px, transparent 1px 3px),
@@ -1161,41 +941,14 @@ class Pro54PatchView extends HTMLElement
 #skin-bar .notaff { position:absolute; left:50%; transform:translateX(-50%); color:#ffffff; font-size:9px; letter-spacing:.08em; white-space:nowrap; text-shadow:0 1px 2px rgba(0,0,0,.9); }
 #skin-bar .skin-wrap { margin-left:auto; display:flex; gap:6px; align-items:center; }
 #skin-bar .brand { font-size:11px; font-weight:800; letter-spacing:.14em; color:var(--heading); text-shadow:0 1px 2px rgba(0,0,0,.9), 0 -1px 0 rgba(255,255,255,.15); }
-#skin-select { position:relative; }
-#skin-select-btn { background:linear-gradient(180deg,color-mix(in srgb, var(--surface,#161616) 82%, #fff 18%),color-mix(in srgb, var(--surface,#161616) 88%, #000 12%));
-  color:var(--text,#f2f2f2); border:1px solid color-mix(in srgb, var(--line,#e02020) 65%, #000); border-radius:3px;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.28), inset 0 -2px 4px rgba(0,0,0,.55), 0 1px 3px rgba(0,0,0,.6);
-  font-size:10px; padding:3px 18px 3px 7px; width:124px; text-align:left; cursor:pointer; position:relative;
-  font-family:Orbitron, Helvetica, Arial, sans-serif; white-space:nowrap; overflow:hidden; }
-#skin-select-btn::after { content:"\\25BE"; position:absolute; right:6px; top:50%; transform:translateY(-52%); color:var(--line,#e02020); font-size:11px; }
-#skin-select-btn:hover { border-color:var(--line,#e02020); }
-.pro54-dropdown-list { position:absolute; z-index:200; max-height:308px; overflow-y:auto; overflow-x:hidden;
-  background:linear-gradient(180deg,color-mix(in srgb, var(--surface,#161616) 94%, #fff 6%),color-mix(in srgb, var(--surface,#161616) 90%, #000 10%));
-  color:var(--text,#f2f2f2); border:1px solid color-mix(in srgb, var(--line,#e02020) 70%, #000); border-radius:3px;
-  box-shadow:0 8px 22px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,255,255,.18);
-  font-family:Orbitron, Helvetica, Arial, sans-serif; font-size:10px; padding:2px; box-sizing:border-box;
-  scrollbar-width:thin; scrollbar-color:var(--line,#e02020) transparent; }
-.pro54-dropdown-list::-webkit-scrollbar { width:8px; }
-.pro54-dropdown-list::-webkit-scrollbar-thumb { background:color-mix(in srgb, var(--line,#e02020) 70%, #000); border-radius:4px; }
-.pro54-dropdown-item { padding:4px 8px; border-radius:2px; cursor:pointer; white-space:nowrap; }
-.pro54-dropdown-item:hover { background:var(--mark-bg, var(--line,#e02020)); color:var(--mark-text,#fff); }
-.pro54-dropdown-item.selected { background:color-mix(in srgb, var(--mark-bg, var(--line,#e02020)) 72%, #000); color:var(--mark-text,#fff); }
-#skin-list { right:0; top:calc(100% + 3px); width:196px; }
-#size-select { position:relative; }
-#size-select-btn { background:linear-gradient(180deg,color-mix(in srgb, var(--surface,#161616) 82%, #fff 18%),color-mix(in srgb, var(--surface,#161616) 88%, #000 12%));
-  color:var(--text,#f2f2f2); border:1px solid color-mix(in srgb, var(--line,#e02020) 65%, #000); border-radius:3px;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.28), inset 0 -2px 4px rgba(0,0,0,.55), 0 1px 3px rgba(0,0,0,.6);
-  font-size:9px; padding:3px 16px 3px 6px; width:104px; text-align:left; cursor:pointer; position:relative;
-  font-family:Orbitron, Helvetica, Arial, sans-serif; white-space:nowrap; overflow:hidden; }
-#size-select-btn::after { content:"\\25BE"; position:absolute; right:6px; top:50%; transform:translateY(-52%); color:var(--line,#e02020); font-size:11px; }
-#size-select-btn:hover { border-color:var(--line,#e02020); }
-#size-list { right:0; top:calc(100% + 3px); width:150px; }
-#program-list { left:360px; top:222px; width:190px; }
+#skin-select { background:linear-gradient(180deg,#3c4048,#17191e); color:#f2f2f2; border:1px solid rgba(0,0,0,.85); border-radius:3px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35), inset 0 -2px 4px rgba(0,0,0,.6), 0 1px 3px rgba(0,0,0,.6);
+  font-size:10px; padding:2px; max-width:180px; font-family:Orbitron, Helvetica, Arial, sans-serif; }
 .css-knob { width:100%; height:100%; border-radius:50%; position:relative; box-sizing:border-box;
   background-image:url("${SPRITES.knob}"); background-size:106% 106%; background-position:center; background-repeat:no-repeat; }
-.css-pointer { position:absolute; left:50%; top:11%; width:3px; height:39%; margin-left:-1.5px; border-radius:2px;
-  background:linear-gradient(180deg,#ffffff,var(--mark-bg, var(--line, #e02020)) 55%,color-mix(in srgb, var(--mark-bg, var(--line, #e02020)) 60%, #000));
-  box-shadow:0 0 3px rgba(0,0,0,.85), 0 0 0 0.5px rgba(0,0,0,.75), 1px 1px 2px rgba(0,0,0,.65);
+.css-pointer { position:absolute; left:50%; top:14%; width:2px; height:36%; margin-left:-1px; border-radius:2px;
+  background:linear-gradient(90deg,#050607,#2c2f36 45%,#050607);
+  box-shadow:1px 1px 2px rgba(0,0,0,.65), -0.5px 0 0 rgba(255,255,255,.35);
   transform-origin:50% 100%; z-index:2; }
 .css-button { width:100%; height:100%; position:relative; box-sizing:border-box;
   background-image:url("${SPRITES.button}"); background-size:104% 104%; background-position:center; background-repeat:no-repeat; }
@@ -1416,19 +1169,14 @@ class Pro54PatchView extends HTMLElement
     height: 109px;
 }
 
-#program-selector { display:none; }
-#program-list-btn { position:absolute; left:360px; top:204px; width:140px; height:16px; z-index:6;
-  background:transparent; border:none; cursor:pointer; padding:0; }
-#panic-btn { position:absolute; left:688px; top:202px; width:58px; height:18px; z-index:6;
-  background:linear-gradient(180deg,color-mix(in srgb, var(--surface,#161616) 82%, #fff 18%),color-mix(in srgb, var(--surface,#161616) 88%, #000 12%));
-  color:var(--line,#e02020); border:1px solid color-mix(in srgb, var(--line,#e02020) 75%, #000); border-radius:3px;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.28), inset 0 -2px 4px rgba(0,0,0,.55), 0 1px 3px rgba(0,0,0,.6);
-  font-family:Orbitron, Helvetica, Arial, sans-serif; font-size:9px; font-weight:800; letter-spacing:.14em;
-  text-align:center; cursor:pointer; padding:0; }
-#panic-btn:hover { border-color:var(--line,#e02020); color:var(--text,#f2f2f2); }
-#panic-btn:active { transform:translateY(1px); filter:brightness(1.25); }
-#program-list-btn::after { content:"\\25BE"; position:absolute; right:4px; top:50%; transform:translateY(-52%);
-  color:#ff3524; font-size:10px; text-shadow:0 0 6px rgba(255,50,30,.9); }
+#program-selector {
+    position: absolute;
+    left: 360px; top: 204px; width: 140px; height: 16px;
+    background: none;
+    border: none;
+    outline: none;
+    opacity: 0;
+}
 
 #pro54-wooden-panel {
     position: absolute;
@@ -1486,7 +1234,7 @@ class Pro54PatchView extends HTMLElement
 <div class="section-title" style="left:318px;top: 43px">MIXER</div>
 <div class="section-title" style="left:434px;top: 43px">FILTER / AMP</div>
 <div class="section-title" style="left:610px;top: 43px">DELAY</div>
-<div id="skin-bar"><span class="brand">FIN-DSP PRO-54</span><span class="notaff">GPLv3 Cmajor port - not affiliated</span><span class="skin-wrap"><label style="font-size:9px">SIZE</label><span id="size-select"><button id="size-select-btn" type="button"></button><div id="size-list" class="pro54-dropdown-list" hidden></div></span><label style="font-size:9px">SKIN</label><span id="skin-select"><button id="skin-select-btn" type="button"></button><div id="skin-list" class="pro54-dropdown-list" hidden></div></span></span></div>
+<div id="skin-bar"><span class="brand">FIN-DSP PRO-54</span><span class="notaff">GPLv3 Cmajor port - not affiliated</span><span class="skin-wrap"><label style="font-size:9px">SKIN</label><select id="skin-select"></select></span></div>
     <pro54-black-knob     id="PolyModFilterEnv"         min-value="0"  max-value="100"   label="PolyMod Source Filt Env"></pro54-black-knob>
     <pro54-black-knob     id="PolyModOscB"              min-value="0"  max-value="100"   label="PolyMod Source Osc B"></pro54-black-knob>
     <pro54-black-button   id="PolyModFreqA"             min-value="0"  max-value="1"     label="PolyMod Dest Freq A"></pro54-black-button>
@@ -1550,7 +1298,7 @@ class Pro54PatchView extends HTMLElement
     <pro54-black-button   id="Velocity"                 min-value="0"  max-value="1"     label="Velocity on/off"></pro54-black-button>
     <pro54-black-button   id="Repeat"                   min-value="0"  max-value="1"     label="LFO Envelope Trigger"></pro54-black-button>
     <pro54-black-button   id="Drone"                    min-value="0"  max-value="1"     label="Amplifier Hold"></pro54-black-button>
-    <pro54-black-button   id="FilterHPF"                min-value="0"  max-value="1"     label="Filter HPF-Mode"></pro54-black-button>
+    <pro54-black-button   id="FilterHPF"                min-value="0"  max-value="100"   label="Filter HPF-Mode"></pro54-black-button>
     <pro54-black-button   id="FilterInvertEnv"          min-value="0"  max-value="1"     label="Filter Envelope Invert"></pro54-black-button>
     <pro54-black-knob     id="Analog"                   min-value="0"  max-value="100"   label="Analog"></pro54-black-knob>
     <pro54-metal-knob     id="MasterTune"               min-value="0"  max-value="100"   label="Master Tune"></pro54-metal-knob>
@@ -1562,7 +1310,6 @@ class Pro54PatchView extends HTMLElement
     <pro54-grey-button    id="TestTone"                 min-value="0"  max-value="1"     label="Test Tone"></pro54-grey-button>
 
     <pro54-program-bank id="ProgramBank"></pro54-program-bank>
-    <button id="panic-btn" type="button" title="Panic - all notes / sound off">PANIC</button>
     <pro54-midi-light id="MidiBlink" min-value="0" max-value="1" label="Midi Blink"></pro54-midi-light>
     <pro54-keyboard id="Keyboard"></pro54-keyboard>
     <pro54-bpf id="BPF" min-value="0"  max-value="1" label="BPF"></pro54-bpf>
