@@ -2010,10 +2010,10 @@ namespace performer
         using IndexType = int32_t;
         using StringHandle = uint32_t;
 
-        struct Null
+        struct NullValue
         {
             template <typename AnyType> operator AnyType() const    { return {}; }
-            Null operator[] (IndexType) const                       { return {}; }
+            NullValue operator[] (IndexType) const                       { return {}; }
         };
 
         //==============================================================================
@@ -2021,7 +2021,7 @@ namespace performer
         struct Array
         {
             Array() = default;
-            Array (Null) {}
+            Array (NullValue) {}
             Array (const Array&) = default;
 
             template <typename ElementOrList>
@@ -2061,7 +2061,7 @@ namespace performer
             }
 
             Array& operator= (const Array&) noexcept = default;
-            Array& operator= (Null) noexcept                 { this->clear(); return *this; }
+            Array& operator= (NullValue) noexcept                 { this->clear(); return *this; }
 
             template <typename ElementOrList>
             Array& operator= (const ElementOrList& value) noexcept
@@ -2103,7 +2103,7 @@ namespace performer
         struct Vector  : public Array<ElementType, numElements>
         {
             Vector() = default;
-            Vector (Null) {}
+            Vector (NullValue) {}
 
             template <typename ElementOrList>
             Vector (const ElementOrList& value) noexcept  : Array<ElementType, numElements> (value) {}
@@ -2116,7 +2116,7 @@ namespace performer
             template <typename ElementOrList>
             Vector& operator= (const ElementOrList& value) noexcept { return Array<ElementType, numElements>::operator= (value); }
 
-            Vector& operator= (Null) noexcept { this->clear(); return *this; }
+            Vector& operator= (NullValue) noexcept { this->clear(); return *this; }
 
             operator ElementType() const noexcept
             {
@@ -2184,7 +2184,7 @@ namespace performer
         struct Slice
         {
             Slice() = default;
-            Slice (Null) {}
+            Slice (NullValue) {}
             Slice (ElementType* e, SizeType size) : elements (e), numElements (size) {}
             Slice (const Slice&) = default;
             Slice& operator= (const Slice&) = default;
@@ -9054,9 +9054,9 @@ namespace performer
         static constexpr int32_t g_knobSmoothingTime { int32_t {20} };
         static constexpr float g_inputVolume { 25.0f };
         double g__frequency {};
-        const Array<float, 131072> g___constant_ { Null() };
+        const Array<float, 131072> g___constant_ { NullValue() };
         static constexpr float g_masterVolume { 0.224f };
-        const Array<float, 131072> g___constant__0 { Null() };
+        const Array<float, 131072> g___constant__0 { NullValue() };
         static constexpr int32_t g_numVoices { int32_t {32} };
         static constexpr int32_t g_slideController { int32_t {74} };
         int32_t g__sessionID {};
