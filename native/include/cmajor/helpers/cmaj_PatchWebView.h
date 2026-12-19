@@ -258,7 +258,10 @@ async function initialisePatch()
     patchConnection.requestStatusUpdate();
 }
 
-initialisePatch();
+window.addEventListener ("error", e => { if (! isViewActive) window.setStatusMessage ("GUI error: " + (e.message || e.type)); });
+window.addEventListener ("unhandledrejection", e => { if (! isViewActive) window.setStatusMessage ("GUI error: " + (e.reason?.message || e.reason || "unknown")); });
+
+initialisePatch().catch (e => window.setStatusMessage ("GUI error: " + (e?.message || e)));
 
 
 </script>

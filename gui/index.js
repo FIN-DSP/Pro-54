@@ -1021,8 +1021,7 @@ class Pro54PatchView extends HTMLElement
     getScaleFactorLimits()
     {
         // The panel fits itself to the window (see fitToWindow); the holder must not scale it again.
-        return { minScale: 1.0,
-                 maxScale: 1.0 };
+        return undefined; // no holder scaling; panel fits itself, CSS-centred
     }
 
     fitToWindow()
@@ -1035,9 +1034,8 @@ class Pro54PatchView extends HTMLElement
         // 2px inset: exact-edge scaling can round past the viewport at
         // some DPI/editor sizes and summon a scrollbar. Never scroll.
         const scale = Math.max (0.1, Math.min (4, Math.min ((w - 2) / 762, (h - 2) / 384)));
-        main.style.transform = `scale(${scale})`;
-        main.style.left = Math.max (0, (w - 762 * scale) / 2) + "px";
-        main.style.top  = Math.max (0, (h - 384 * scale) / 2) + "px";
+        main.style.left = "50%"; main.style.top = "50%";
+        main.style.transform = `translate(-50%,-50%) scale(${scale})`;
     }
 
     panic()
@@ -1105,17 +1103,17 @@ class Pro54PatchView extends HTMLElement
 }
 
 #main {
-  position: fixed;
+  position: absolute;
   overflow: hidden;
   scrollbar-width: none;
-  left: 0; top: 0;
+  left: 50%; top: 50%;
   color: var(--text, #f2f2f2);
   border: 1px solid #000;
   font-family: Orbitron, Helvetica, Arial, sans-serif;
   width: 762px;
   height: 384px;
-  transform: scale(1.5);
-  transform-origin: 0% 0%;
+  transform: translate(-50%,-50%) scale(1.35);
+  transform-origin: 50% 50%;
   background:
     linear-gradient(172deg, rgba(255,255,255,.14) 0%, rgba(255,255,255,.02) 26%, rgba(0,0,0,.06) 58%, rgba(0,0,0,.34) 100%),
     repeating-linear-gradient(90deg, rgba(255,255,255,.028) 0 1px, transparent 1px 3px),
