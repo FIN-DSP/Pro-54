@@ -753,13 +753,13 @@ class Pro54PatchView extends HTMLElement
   border: 2px solid var(--line, #e02020);
   font-family: Orbitron, Helvetica, Arial, sans-serif;
   width: 762px;
-  height: 358px;
+  height: 384px;
   transform: scale(1.5);
   transform-origin: 0% 0%;
 }
 .section { position:absolute; border:1px solid var(--line); background:var(--surface); opacity:.92; }
 .section-title { position:absolute; font-size:8px; letter-spacing:.12em; color:var(--heading); font-weight:700; }
-#skin-bar { position:absolute; left:10px; top:212px; display:flex; gap:6px; align-items:center; z-index:5; }
+#skin-bar { position:absolute; left:0; right:0; top:0; height:24px; display:flex; gap:6px; align-items:center; z-index:5; padding:0 10px; box-sizing:border-box; border-bottom:1px solid var(--line); background:var(--surface); } #skin-bar .notaff { position:absolute; left:50%; transform:translateX(-50%); color:#ffffff; font-size:9px; letter-spacing:.08em; white-space:nowrap; } #skin-bar .skin-wrap { margin-left:auto; display:flex; gap:6px; align-items:center; }
 #skin-bar .brand { font-size:11px; font-weight:800; letter-spacing:.14em; color:var(--heading); }
 #skin-select { background:var(--surface); color:var(--text); border:1px solid var(--line); font-size:10px; padding:2px; max-width:180px; }
 .css-knob { width:100%; height:100%; border-radius:50%; background:radial-gradient(circle at 50% 50%, #c8ccd2 0 38%, #2a2d33 40% 72%, #101114 100%); border:2px solid var(--line); position:relative; box-sizing:border-box; }
@@ -837,107 +837,107 @@ class Pro54PatchView extends HTMLElement
     color: #dd0000;
 }
 
-#PolyModFilterEnv         { left: 13px; top: 40px; }
-#PolyModOscB              { left: 36px; top: 40px; }
-#PolyModFreqA             { left: 85px; top: 41px; }
-#PolyModPWA               { left: 108px; top: 41px; }
-#PolyModFilt              { left: 131px; top: 41px; }
-#OscAFreq                 { left: 159px; top: 40px; }
-#OscASaw                  { left: 188px; top: 41px; }
-#OscAPulse                { left: 213px; top: 41px; }
-#OscAPW                   { left: 233px; top: 40px; }
-#OscASync                 { left: 262px; top: 41px; }
-#MixerOscALevel           { left: 321px; top: 40px; }
-#MixerOscBLevel           { left: 357px; top: 40px; }
-#MixerNoiseLevel          { left: 393px; top: 40px; }
-#ExternalInputLevel       { left: 321px; top: 84px; }
-#FilterCutoff             { left: 438px; top: 40px; }
-#FilterResonance          { left: 472px; top: 40px; }
-#FilterEnvAmt             { left: 506px; top: 40px; }
-#FilterKeyboardTracking   { left: 540px; top: 40px; }
-#FilterAttack             { left: 438px; top: 84px; }
-#FilterDecay              { left: 472px; top: 84px; }
-#FilterSustain            { left: 506px; top: 84px; }
-#FilterRelease            { left: 540px; top: 84px; }
-#DelayTime                { left: 614px; top: 40px; }
-#DelaySpread              { left: 650px; top: 40px; }
-#DelayDepth               { left: 686px; top: 40px; }
-#DelayRate                { left: 722px; top: 40px; }
-#DelayFeedback            { left: 614px; top: 84px; }
-#DelayHiCut               { left: 650px; top: 84px; }
-#DelayLoCut               { left: 686px; top: 84px; }
-#DelayINV                 { left: 726px; top: 85px; }
-#DelayON                  { left: 618px; top: 129px; }
-#DelayWet                 { left: 650px; top: 128px; }
-#DelaySync                { left: 690px; top: 129px; }
-#DelayMidi                { left: 726px; top: 129px; }
-#LfoMidiSync              { left: 131px; top: 85px; }
-#LfoFrequency             { left: 36px; top: 84px; }
-#LfoShapeSaw              { left: 63px; top: 85px; }
-#LfoShapeTri              { left: 85px; top: 85px; }
-#LfoShapePulse            { left: 108px; top: 85px; }
-#OscBFreq                 { left: 159px; top: 84px; }
-#OscBFreqFine             { left: 184px; top: 84px; }
-#OscBShapeSaw             { left: 213px; top: 85px; }
-#OscBShapeTri             { left: 237px; top: 85px; }
-#OscBShapePulse           { left: 262px; top: 85px; }
-#OscBPWAmount             { left: 283px; top: 84px; }
-#OscBSubOsc               { left: 213px; top: 129px; }
-#OscBKKeyboardTracking    { left: 237px; top: 129px; }
-#WheelModulationLfoNoise  { left: 13px; top: 128px; }
-#WheelModulationFreqOscA  { left: 40px; top: 129px; }
-#WheelModulationFreqOscB  { left: 63px; top: 129px; }
-#WheelModulationPWA       { left: 85px; top: 129px; }
-#WheelModulationPWB       { left: 108px; top: 129px; }
-#WheelModulationFilter    { left: 131px; top: 129px; }
-#Glide                    { left: 159px; top: 128px; }
-#Unison                   { left: 188px; top: 129px; }
-#AmplifierAttack          { left: 438px; top: 128px; }
-#AmplifierDecay           { left: 472px; top: 128px; }
-#AmplifierSustain         { left: 506px; top: 128px; }
-#AmplifierRelease         { left: 540px; top: 128px; }
-#Release                  { left: 397px; top: 85px; }
-#Velocity                 { left: 361px; top: 85px; }
-#Repeat                   { left: 17px; top: 85px; }
-#Drone                    { left: 574px; top: 129px; }
-#FilterHPF                { left: 574px; top: 41px; }
-#FilterInvertEnv          { left: 574px; top: 85px; }
-#Analog                   { left: 258px; top: 128px; }
-#MasterTune               { left: 530px; top: 176px; }
-#Volume                   { left: 580px; top: 176px; }
-#ModWheel                 { left: 52px;   top: 254px; }
-#PitchBend                { left: 24px;   top: 254px; }
-#FilterVersion            { left: 16px; top: 174px; width: 44px; height: 24px; }
-#ActiveVoices             { left: 283px; top: 131px; }
-#TestTone                 { left: 626px; top: 177px; }
-#MidiBlink                { left: 658px; top: 182px; }
-#Digit1                   { left: 173px; top: 179px; }
-#Digit10                  { left: 159px; top: 179px; }
-#Digit100                 { left: 145px; top: 179px; }
-#ProgramButton1           { left: 190px; top: 177px; }
-#ProgramButton2           { left: 212px; top: 177px; }
-#ProgramButton3           { left: 234px; top: 177px; }
-#ProgramButton4           { left: 256px; top: 177px; }
-#ProgramButton5           { left: 278px; top: 177px; }
-#ProgramButton6           { left: 300px; top: 177px; }
-#ProgramButton7           { left: 322px; top: 177px; }
-#ProgramButton8           { left: 344px; top: 177px; }
-#ProgrammerRecord         { left: 76px; top: 177px; }
-#ProgrammerFile           { left: 98px; top: 177px; }
-#ProgrammerBank           { left: 120px; top: 177px; }
-#PatchName                { left: 360px; top: 179px; width: 140px; height: 14px; }
-#BPF                      { left: 574px; top: 63px; }
+#PolyModFilterEnv         { left: 13px; top: 66px; }
+#PolyModOscB              { left: 36px; top: 66px; }
+#PolyModFreqA             { left: 85px; top: 67px; }
+#PolyModPWA               { left: 108px; top: 67px; }
+#PolyModFilt              { left: 131px; top: 67px; }
+#OscAFreq                 { left: 159px; top: 66px; }
+#OscASaw                  { left: 188px; top: 67px; }
+#OscAPulse                { left: 213px; top: 67px; }
+#OscAPW                   { left: 233px; top: 66px; }
+#OscASync                 { left: 262px; top: 67px; }
+#MixerOscALevel           { left: 321px; top: 66px; }
+#MixerOscBLevel           { left: 357px; top: 66px; }
+#MixerNoiseLevel          { left: 393px; top: 66px; }
+#ExternalInputLevel       { left: 321px; top: 110px; }
+#FilterCutoff             { left: 438px; top: 66px; }
+#FilterResonance          { left: 472px; top: 66px; }
+#FilterEnvAmt             { left: 506px; top: 66px; }
+#FilterKeyboardTracking   { left: 540px; top: 66px; }
+#FilterAttack             { left: 438px; top: 110px; }
+#FilterDecay              { left: 472px; top: 110px; }
+#FilterSustain            { left: 506px; top: 110px; }
+#FilterRelease            { left: 540px; top: 110px; }
+#DelayTime                { left: 614px; top: 66px; }
+#DelaySpread              { left: 650px; top: 66px; }
+#DelayDepth               { left: 686px; top: 66px; }
+#DelayRate                { left: 722px; top: 66px; }
+#DelayFeedback            { left: 614px; top: 110px; }
+#DelayHiCut               { left: 650px; top: 110px; }
+#DelayLoCut               { left: 686px; top: 110px; }
+#DelayINV                 { left: 726px; top: 111px; }
+#DelayON                  { left: 618px; top: 155px; }
+#DelayWet                 { left: 650px; top: 154px; }
+#DelaySync                { left: 690px; top: 155px; }
+#DelayMidi                { left: 726px; top: 155px; }
+#LfoMidiSync              { left: 131px; top: 111px; }
+#LfoFrequency             { left: 36px; top: 110px; }
+#LfoShapeSaw              { left: 63px; top: 111px; }
+#LfoShapeTri              { left: 85px; top: 111px; }
+#LfoShapePulse            { left: 108px; top: 111px; }
+#OscBFreq                 { left: 159px; top: 110px; }
+#OscBFreqFine             { left: 184px; top: 110px; }
+#OscBShapeSaw             { left: 213px; top: 111px; }
+#OscBShapeTri             { left: 237px; top: 111px; }
+#OscBShapePulse           { left: 262px; top: 111px; }
+#OscBPWAmount             { left: 283px; top: 110px; }
+#OscBSubOsc               { left: 213px; top: 155px; }
+#OscBKKeyboardTracking    { left: 237px; top: 155px; }
+#WheelModulationLfoNoise  { left: 13px; top: 154px; }
+#WheelModulationFreqOscA  { left: 40px; top: 155px; }
+#WheelModulationFreqOscB  { left: 63px; top: 155px; }
+#WheelModulationPWA       { left: 85px; top: 155px; }
+#WheelModulationPWB       { left: 108px; top: 155px; }
+#WheelModulationFilter    { left: 131px; top: 155px; }
+#Glide                    { left: 159px; top: 154px; }
+#Unison                   { left: 188px; top: 155px; }
+#AmplifierAttack          { left: 438px; top: 154px; }
+#AmplifierDecay           { left: 472px; top: 154px; }
+#AmplifierSustain         { left: 506px; top: 154px; }
+#AmplifierRelease         { left: 540px; top: 154px; }
+#Release                  { left: 397px; top: 111px; }
+#Velocity                 { left: 361px; top: 111px; }
+#Repeat                   { left: 17px; top: 111px; }
+#Drone                    { left: 574px; top: 155px; }
+#FilterHPF                { left: 574px; top: 67px; }
+#FilterInvertEnv          { left: 574px; top: 111px; }
+#Analog                   { left: 258px; top: 154px; }
+#MasterTune               { left: 530px; top: 202px; }
+#Volume                   { left: 580px; top: 202px; }
+#ModWheel                 { left: 52px;   top: 280px; }
+#PitchBend                { left: 24px;   top: 280px; }
+#FilterVersion            { left: 16px; top: 200px; width: 44px; height: 24px; }
+#ActiveVoices             { left: 283px; top: 157px; }
+#TestTone                 { left: 626px; top: 203px; }
+#MidiBlink                { left: 658px; top: 208px; }
+#Digit1                   { left: 173px; top: 205px; }
+#Digit10                  { left: 159px; top: 205px; }
+#Digit100                 { left: 145px; top: 205px; }
+#ProgramButton1           { left: 190px; top: 203px; }
+#ProgramButton2           { left: 212px; top: 203px; }
+#ProgramButton3           { left: 234px; top: 203px; }
+#ProgramButton4           { left: 256px; top: 203px; }
+#ProgramButton5           { left: 278px; top: 203px; }
+#ProgramButton6           { left: 300px; top: 203px; }
+#ProgramButton7           { left: 322px; top: 203px; }
+#ProgramButton8           { left: 344px; top: 203px; }
+#ProgrammerRecord         { left: 76px; top: 203px; }
+#ProgrammerFile           { left: 98px; top: 203px; }
+#ProgrammerBank           { left: 120px; top: 203px; }
+#PatchName                { left: 360px; top: 205px; width: 140px; height: 14px; }
+#BPF                      { left: 574px; top: 89px; }
 
 #Keyboard {
     position: absolute;
     left: 82px;
-    top: 249px;
+    top: 275px;
     height: 102px;
 }
 
 #program-selector {
     position: absolute;
-    left: 360px; top: 178px; width: 140px; height: 16px;
+    left: 360px; top: 204px; width: 140px; height: 16px;
     background: none;
     border: none;
     outline: none;
@@ -948,7 +948,7 @@ class Pro54PatchView extends HTMLElement
     position: absolute;
     left: 430px;
     right: 10px;
-    top: 216px;
+    top: 242px;
     height: 16px;
     text-align: right;
 }
@@ -990,17 +990,17 @@ class Pro54PatchView extends HTMLElement
 </style>
 
 <div id="main">
-<div class="section" style="left:10px;top:12px;width:140px;height:150px"></div>
-<div class="section" style="left:156px;top:12px;width:150px;height:150px"></div>
-<div class="section" style="left:312px;top:12px;width:110px;height:150px"></div>
-<div class="section" style="left:428px;top:12px;width:170px;height:150px"></div>
-<div class="section" style="left:604px;top:12px;width:148px;height:150px"></div>
-<div class="section-title" style="left:16px;top:17px">POLY-MOD / LFO</div>
-<div class="section-title" style="left:162px;top:17px">OSCILLATORS</div>
-<div class="section-title" style="left:318px;top:17px">MIXER</div>
-<div class="section-title" style="left:434px;top:17px">FILTER / AMP</div>
-<div class="section-title" style="left:610px;top:17px">DELAY</div>
-<div id="skin-bar"><span class="brand">FIN-DSP PRO-54</span><label style="font-size:9px">SKIN</label><select id="skin-select"></select></div>
+<div class="section" style="left:10px;top: 38px;width:140px;height:150px"></div>
+<div class="section" style="left:156px;top: 38px;width:150px;height:150px"></div>
+<div class="section" style="left:312px;top: 38px;width:110px;height:150px"></div>
+<div class="section" style="left:428px;top: 38px;width:170px;height:150px"></div>
+<div class="section" style="left:604px;top: 38px;width:148px;height:150px"></div>
+<div class="section-title" style="left:16px;top: 43px">POLY-MOD / LFO</div>
+<div class="section-title" style="left:162px;top: 43px">OSCILLATORS</div>
+<div class="section-title" style="left:318px;top: 43px">MIXER</div>
+<div class="section-title" style="left:434px;top: 43px">FILTER / AMP</div>
+<div class="section-title" style="left:610px;top: 43px">DELAY</div>
+<div id="skin-bar"><span class="brand">FIN-DSP PRO-54</span><span class="notaff">GPLv3 Cmajor port - not affiliated</span><span class="skin-wrap"><label style="font-size:9px">SKIN</label><select id="skin-select"></select></span></div>
     <pro54-black-knob     id="PolyModFilterEnv"         min-value="0"  max-value="100"   label="PolyMod Source Filt Env"></pro54-black-knob>
     <pro54-black-knob     id="PolyModOscB"              min-value="0"  max-value="100"   label="PolyMod Source Osc B"></pro54-black-knob>
     <pro54-black-button   id="PolyModFreqA"             min-value="0"  max-value="1"     label="PolyMod Dest Freq A"></pro54-black-button>
