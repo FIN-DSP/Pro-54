@@ -1022,7 +1022,9 @@ class Pro54PatchView extends HTMLElement
         if (! main) return;
         const w = document.documentElement.clientWidth  || window.innerWidth;
         const h = document.documentElement.clientHeight || window.innerHeight;
-        const scale = Math.min (w / 762, h / 384);
+        // 2px inset: exact-edge scaling can round past the viewport at
+        // some DPI/editor sizes and summon a scrollbar. Never scroll.
+        const scale = Math.min ((w - 2) / 762, (h - 2) / 384);
         main.style.transform = `scale(${scale})`;
         main.style.left = Math.max (0, (w - 762 * scale) / 2) + "px";
         main.style.top  = Math.max (0, (h - 384 * scale) / 2) + "px";
@@ -1082,17 +1084,20 @@ class Pro54PatchView extends HTMLElement
 
 :host {
   background-color: black;
-  position: relative;
+  position: absolute; inset: 0;
   display: block;
   width: 100%; height: 100%;
   overflow: hidden;
+  scrollbar-width: none;
 
   /* Stops touch-screen browsers flashing a highlight over whatever element handles a tap */
   -webkit-tap-highlight-color: transparent;
 }
 
 #main {
-  position: fixed;
+  position: absolute;
+  overflow: hidden;
+  scrollbar-width: none;
   left: 0; top: 0;
   color: var(--text, #f2f2f2);
   border: 1px solid #000;
