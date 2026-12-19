@@ -1,5 +1,20 @@
 # Pro-54
 
+<p align="center">
+  <img src="docs/docs-render-fin-dsp.png" alt="Pro-54 2D Edition — FIN-DSP skin" width="900">
+</p>
+<p align="center"><em>Pro-54 — 2D Edition · flat CSS-drawn panel · FIN-DSP skin · 68 FIN-DSP/CTPVerse themes</em></p>
+
+<p align="center">
+  <img src="photo/docs/pro-54-photo-fin-dsp.png" alt="Pro-54 Photo Edition — FIN-DSP skin" width="900">
+</p>
+<p align="center"><em>Pro-54 — Photo Edition · photo-realistic panel, knobs and keys · FIN-DSP skin · 69 skins</em></p>
+
+<p align="center">
+  <img src="photo/docs/pro-54-photo-porcelain-face.png" alt="Pro-54 Photo Edition — Porcelain Teardrop Face skin" width="900">
+</p>
+<p align="center"><em>Pro-54 — Photo Edition · Porcelain Teardrop Face artwork skin</em></p>
+
 Public FIN-DSP redistribution of the open-source **Pro-54** synthesizer by
 [Cmajor Software Ltd](https://cmajor.dev), taken verbatim from the official
 Cmajor repository (`examples/patches/Pro54` in
