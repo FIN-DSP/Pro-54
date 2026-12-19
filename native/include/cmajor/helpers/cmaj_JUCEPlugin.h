@@ -916,7 +916,15 @@ protected:
             patchWebViewHolder = choc::ui::createJUCEWebViewHolder (patchWebView->getWebView());
             patchWebViewHolder->setSize ((int) patchWebView->width, (int) patchWebView->height);
 
-            setResizeLimits (381, 192, 2286, 1152);
+            // Never taller/wider than the host window can show: an editor
+            // bigger than the display work area makes the HOST (Renoise)
+            // add its own scrollbar and scroll the panel top bar away.
+            // Cap at 92% of work-area width / 72% of work-area height
+            // (host title/menu/bottom bars take the rest), aspect kept.
+            {
+                auto maxSize = maxEditorSize();
+                setResizeLimits (381, 192, maxSize.x, maxSize.y);
+            }
             getConstrainer()->setFixedAspectRatio (762.0 / 384.0); // Pro-54 panel
 
             // GUI SIZE menu (Default / % / 80% screen) resizes the editor;
@@ -925,8 +933,8 @@ protected:
             {
                 juce::MessageManager::callAsync ([this, w, h]
                 {
-                    setSize (juce::jlimit (381, 2286, w),
-                             juce::jlimit (192, 1152, h));
+                    auto s = clampEditorSize (w, h);
+                    setSize (s.x, s.y);
                 });
             };
 
@@ -966,6 +974,28 @@ protected:
             patchWebView->setStatusMessage (owner.statusMessage);
         }
 
+        // Largest editor that fits inside a host window on this display
+        // without the host adding scrollbars. Panel aspect 762:384.
+        static juce::Point<int> maxEditorSize()
+        {
+            auto area = juce::Desktop::getInstance().getDisplays()
+                            .getPrimaryDisplay()->userArea;
+            int maxW = juce::jlimit (381, 2286, (int) (area.getWidth()  * 0.92));
+            int maxH = juce::jlimit (192, 1152, (int) (area.getHeight() * 0.72));
+            if (maxW * 384 / 762 > maxH) maxW = maxH * 762 / 384;
+            else                         maxH = maxW * 384 / 762;
+            return { maxW, maxH };
+        }
+
+        static juce::Point<int> clampEditorSize (int w, int h)
+        {
+            auto maxSize = maxEditorSize();
+            w = juce::jlimit (381, maxSize.x, w);
+            h = (int) std::round (w * 384.0 / 762.0);
+            if (h > maxSize.y) { h = maxSize.y; w = (int) std::round (h * 762.0 / 384.0); }
+            return { w, h };
+        }
+
         static cmaj::PatchManifest::View derivePatchViewSize (const DerivedType& owner)
         {
             auto view = cmaj::PatchManifest::View
@@ -980,9 +1010,11 @@ protected:
                         view = *v;
 
             if (view.getWidth()  == 0)  view.view.setMember ("width", 1143);  // original Pro-54 default
-            // Always the panel aspect: a stale saved height (e.g. the old
-            // 537) reopened letterboxed with scrollbars.
-            view.view.setMember ("height", (int) std::round (view.getWidth() * 384.0 / 762.0));
+            // Always the panel aspect, and never bigger than the host
+            // window can show (host scrollbar otherwise).
+            auto s = clampEditorSize (view.getWidth(), view.getHeight());
+            view.view.setMember ("width", s.x);
+            view.view.setMember ("height", s.y);
 
             return view;
         }
