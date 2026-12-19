@@ -44,6 +44,9 @@ struct PatchWebView  : public PatchView
     /// view element is added to its parent element.
     std::string extraSetupCode;
 
+    /// FIN-DSP: GUI SIZE menu -> native editor window resize (width, height).
+    std::function<void (int, int)> onEditorSizeRequest;
+
     /// Map a file extension (".html", ".js") to a MIME type (i.e. "text/html", "text/javascript").
     /// A default implementation is provided, but it is non-exhaustive. If a custom mapping function is given,
     /// it will be called first, falling back to the default implementation if an empty result is returned.
@@ -103,6 +106,13 @@ inline PatchWebView::PatchWebView (Patch& p, const PatchManifest::View& view)
 
         (void) boundOK;
         CMAJ_ASSERT (boundOK);
+
+        w.bind ("pro54_setEditorSize", [this] (const choc::value::ValueView& args) -> choc::value::Value
+        {
+            if (onEditorSizeRequest && args.isArray() && args.size() >= 2)
+                onEditorSizeRequest ((int) args[0].getWithDefault<double> (0), (int) args[1].getWithDefault<double> (0));
+            return {};
+        });
     };
 
     webview = std::make_unique<choc::ui::WebView> (options);

@@ -916,8 +916,19 @@ protected:
             patchWebViewHolder = choc::ui::createJUCEWebViewHolder (patchWebView->getWebView());
             patchWebViewHolder->setSize ((int) patchWebView->width, (int) patchWebView->height);
 
-            setResizeLimits (572, 288, 2286, 1152);
-            getConstrainer()->setFixedAspectRatio (1143.0 / 576.0); // Pro-54 panel 762x384
+            setResizeLimits (381, 192, 2286, 1152);
+            getConstrainer()->setFixedAspectRatio (762.0 / 384.0); // Pro-54 panel
+
+            // GUI SIZE menu (Default / % / 80% screen) resizes the editor;
+            // resized() saves it, so the next session opens at that size.
+            patchWebView->onEditorSizeRequest = [this] (int w, int h)
+            {
+                juce::MessageManager::callAsync ([this, w, h]
+                {
+                    setSize (juce::jlimit (381, 2286, w),
+                             juce::jlimit (192, 1152, h));
+                });
+            };
 
             lookAndFeel.setColour (juce::TextEditor::outlineColourId, juce::Colours::transparentBlack);
             lookAndFeel.setColour (juce::TextEditor::backgroundColourId, juce::Colours::transparentBlack);
@@ -968,8 +979,10 @@ protected:
                     if (owner.lastEditorWidth == 0 && owner.lastEditorHeight == 0)
                         view = *v;
 
-            if (view.getWidth()  == 0)  view.view.setMember ("width", defaultWidth);
-            if (view.getHeight() == 0)  view.view.setMember ("height", defaultHeight);
+            if (view.getWidth()  == 0)  view.view.setMember ("width", 1143);  // original Pro-54 default
+            // Always the panel aspect: a stale saved height (e.g. the old
+            // 537) reopened letterboxed with scrollbars.
+            view.view.setMember ("height", (int) std::round (view.getWidth() * 384.0 / 762.0));
 
             return view;
         }
@@ -983,6 +996,7 @@ protected:
                 patchWebViewHolder->setSize ((int) patchWebView->width, (int) patchWebView->height);
 
                 setResizable (patchWebView->resizable, true); // bottom-right corner resizer
+                setSize ((int) patchWebView->width, (int) patchWebView->height);
 
                 addAndMakeVisible (*patchWebViewHolder);
                 childBoundsChanged (nullptr);
