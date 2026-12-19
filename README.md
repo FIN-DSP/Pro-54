@@ -59,9 +59,18 @@ Photo edition:
 [Windows](releases/Pro-54-photo-windows-x64.zip) ·
 [Release v1.1.0-photo](https://github.com/FIN-DSP/Pro-54/releases/tag/v1.1.0-photo)
 
-Bundles are Cmajor patch releases: load `Pro54.cmajorpatch` in the
-Cmajor plugin or play it with the `cmaj` command-line tool; INSTALL.txt
-in each bundle has native VST3 build steps.
+**Native VST3 builds (compiled, Dec 19 2026):**
+2D [Linux VST3](releases/Pro-54-2D-linux-x64-vst3.zip) ·
+[Windows VST3](releases/Pro-54-2D-windows-x64-vst3.zip) ·
+Photo [Linux VST3](releases/Pro-54-Photo-linux-x64-vst3.zip) ·
+[Windows VST3](releases/Pro-54-Photo-windows-x64-vst3.zip)
+Copy the `.vst3` folder to your VST3 folder
+(`C:\Program Files\Common Files\VST3\` on Windows, `~/.vst3/` on
+Linux) and rescan. Windows needs the Edge WebView2 runtime; Linux
+needs GTK3 + WebKitGTK 4.1.
+
+The other bundles are Cmajor patch releases: load `Pro54.cmajorpatch`
+in the Cmajor plugin or play it with the `cmaj` command-line tool.
 
 ## License
 
