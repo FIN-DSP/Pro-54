@@ -8,7 +8,7 @@
 <p align="center">
   <img src="photo/docs/pro-54-photo-fin-dsp.png" alt="Pro-54 Photo Edition — FIN-DSP skin" width="900">
 </p>
-<p align="center"><em>Pro-54 — Photo Edition · photo-realistic panel, knobs and keys · FIN-DSP skin · 69 skins</em></p>
+<p align="center"><em>Pro-54 — Photo Edition · photo-realistic panel, knobs and keys · FIN-DSP skin · 70 skins</em></p>
 
 <p align="center">
   <img src="photo/docs/pro-54-photo-porcelain-face.png" alt="Pro-54 Photo Edition — Porcelain Teardrop Face skin" width="900">
@@ -40,8 +40,8 @@ identical; what differs completely is the skin aesthetic:
   [v1.1.0-photo](https://github.com/FIN-DSP/Pro-54/releases/tag/v1.1.0-photo)) —
   photo-realistic panel: photographic knurled knobs, machined caps,
   bevelled buttons, recessed wheels, brushed metal, photo-grade
-  ivory/ebony keys, plus the **Porcelain Teardrop Face** artwork skin
-  (69 skins total).
+  ivory/ebony keys, plus the **Porcelain Teardrop Face** and **Porcelain Teardrop Face II** (Delay-centred repositioning, original Face kept) artwork skin
+  (70 skins total).
 
 We kept both because the two looks serve different players: some want a
 flat, fast, themeable 2D panel; others want the instrument to look like

@@ -6,6 +6,11 @@ export const THEMES = {
   "--line": "#e8e6e0", "--heading": "#ffffff", "--mark-bg": "#e8e6e0",
   "--mark-text": "#101014", "--muted": "#f0eee8"
  },
+ "porcelain-teardrop-face-ii": {
+  "--page": "#101014", "--surface": "#101014", "--text": "#f5f3ee",
+  "--line": "#e8e6e0", "--heading": "#ffffff", "--mark-bg": "#e8e6e0",
+  "--mark-text": "#101014", "--muted": "#f0eee8"
+ },
  "fin-dsp": {
   "--page": "#0a0a0a",
   "--surface": "#161616",

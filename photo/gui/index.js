@@ -769,7 +769,8 @@ class Pro54PatchView extends HTMLElement
             const vars = THEMES[name] || THEMES["fin-dsp"];
             const main = this.shadowRoot.getElementById ("main");
             for (const [k, v] of Object.entries (vars)) main.style.setProperty (k, v);
-            main.classList.toggle ("porcelain", name === "porcelain-teardrop-face");
+            main.classList.toggle ("porcelain", name === "porcelain-teardrop-face" || name === "porcelain-teardrop-face-ii");
+            main.classList.toggle ("porcelain2", name === "porcelain-teardrop-face-ii");
             try { localStorage.setItem ("pro54-skin", name); } catch (e) {}
         };
         skinSelect.onchange = () => applySkin (skinSelect.value);
@@ -925,6 +926,7 @@ class Pro54PatchView extends HTMLElement
   pointer-events:none; white-space:nowrap; overflow:hidden; z-index:3; }
 
 #main.porcelain { background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(0,0,0,.30)),url("${PORCELAIN_BG}") center/cover no-repeat; }
+#main.porcelain2 { background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(0,0,0,.30)),url("${PORCELAIN_BG}") 58% center/cover no-repeat; } /* Face II: Delay-group centred repositioning */
 #main.porcelain .section { background:linear-gradient(168deg,rgba(255,255,255,.08),rgba(0,0,0,.18) 60%),rgba(7,7,10,.44);
   border:1px solid rgba(232,230,224,.55); box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -10px 16px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.65); }
 #main.porcelain .section-title { color:#fff; background:rgba(5,5,8,.82); padding:1px 5px; border:1px solid rgba(232,230,224,.65); border-radius:3px; }

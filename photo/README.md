@@ -16,8 +16,8 @@ repository root, with a completely different skin aesthetic — photographic
 knurled knobs, machined caps, bevelled buttons, recessed wheels, brushed
 metal sections and photo-grade ivory/ebony keys.
 
-Skin selector (top-right) offers 69 skins: FIN-DSP, CTPVerse, the 66
-CTPVerse site themes, and **Porcelain Teardrop Face** artwork.
+Skin selector (top-right) offers 70 skins: FIN-DSP, CTPVerse, the 66
+CTPVerse site themes, and **Porcelain Teardrop Face** and **Porcelain Teardrop Face II** (Delay-centred repositioning, original Face kept) artwork.
 
 Load `Pro54.cmajorpatch` in the Cmajor plugin or `cmaj` player.
 GPLv3 — see [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).
