@@ -1071,7 +1071,7 @@ class Pro54PatchView extends HTMLElement
   box-shadow:inset 0 1px 0 rgba(255,255,255,.28), inset 0 -2px 4px rgba(0,0,0,.55), 0 1px 3px rgba(0,0,0,.6);
   font-size:10px; padding:3px 18px 3px 7px; width:172px; text-align:left; cursor:pointer; position:relative;
   font-family:Orbitron, Helvetica, Arial, sans-serif; white-space:nowrap; overflow:hidden; }
-#skin-select-btn::after { content:"▾"; position:absolute; right:6px; top:50%; transform:translateY(-52%); color:var(--line,#e02020); font-size:11px; }
+#skin-select-btn::after { content:"\\25BE"; position:absolute; right:6px; top:50%; transform:translateY(-52%); color:var(--line,#e02020); font-size:11px; }
 #skin-select-btn:hover { border-color:var(--line,#e02020); }
 .pro54-dropdown-list { position:absolute; z-index:200; max-height:308px; overflow-y:auto; overflow-x:hidden;
   background:linear-gradient(180deg,color-mix(in srgb, var(--surface,#161616) 94%, #fff 6%),color-mix(in srgb, var(--surface,#161616) 90%, #000 10%));
@@ -1322,7 +1322,7 @@ class Pro54PatchView extends HTMLElement
   text-align:center; cursor:pointer; padding:0; }
 #panic-btn:hover { border-color:var(--line,#e02020); color:var(--text,#f2f2f2); }
 #panic-btn:active { transform:translateY(1px); filter:brightness(1.25); }
-#program-list-btn::after { content:"▾"; position:absolute; right:4px; top:50%; transform:translateY(-52%);
+#program-list-btn::after { content:"\\25BE"; position:absolute; right:4px; top:50%; transform:translateY(-52%);
   color:#ff3524; font-size:10px; text-shadow:0 0 6px rgba(255,50,30,.9); }
 
 #pro54-wooden-panel {

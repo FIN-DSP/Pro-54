@@ -24,13 +24,17 @@ def embed(gui_path: pathlib.Path, cpp_path: pathlib.Path) -> None:
     data = gui_path.read_bytes()
     cpp = cpp_path.read_text()
 
+    # Emit bytes >127 as signed char values: a raw 226 in a const char[]
+    # brace-initialiser is a narrowing conversion, which MSVC rejects
+    # (error C2398, Dec 19 2026 Tecra build). Same bytes, legal literals.
     lines = []
     for i in range(0, len(data), 60):
-        lines.append("        " + ",".join(str(b) for b in data[i:i + 60]) + ",")
+        lines.append("        " + ",".join(
+            str(b - 256 if b > 127 else b) for b in data[i:i + 60]) + ",")
     array = ("    static constexpr const char gui_index_js[] = {\n"
              + "\n".join(lines) + "\n        0 };")
     cpp, n = re.subn(
-        r"    static constexpr const char gui_index_js\[\] = \{[\d,\s]+\};",
+        r"    static constexpr const char gui_index_js\[\] = \{[-\d,\s]+\};",
         lambda _: array, cpp, count=1)
     assert n == 1, f"gui_index_js array not found in {cpp_path}"
 
@@ -43,8 +47,9 @@ def embed(gui_path: pathlib.Path, cpp_path: pathlib.Path) -> None:
     cpp_path.write_text(cpp)
 
     # verify: decode the array back and compare byte-for-byte
-    m = re.search(r"gui_index_js\[\] = \{([\d,\s]+)\};", cpp)
-    decoded = bytes(int(x) for x in re.findall(r"\d+", m.group(1)))[:-1]  # trailing NUL
+    m = re.search(r"gui_index_js\[\] = \{([-\d,\s]+)\};", cpp)
+    decoded = bytes(int(x) & 0xFF
+                    for x in re.findall(r"-?\d+", m.group(1)))[:-1]  # trailing NUL
     assert decoded == data, f"roundtrip mismatch for {cpp_path}"
     print(f"{cpp_path.relative_to(ROOT)}: embedded {len(data)} bytes from "
           f"{gui_path.relative_to(ROOT)}, roundtrip OK")
