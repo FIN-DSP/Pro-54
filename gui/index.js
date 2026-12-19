@@ -981,7 +981,16 @@ class Pro54PatchView extends HTMLElement
 
     connectedCallback()
     {
-        if (this.parentElement) this.parentElement.style.overflow = "hidden";
+        // The holder sets this element to the manifest px size (1143x576)
+        // after the constructor; at any smaller editor size that overflowed
+        // the overflow:auto container and put scrollbars on the panel.
+        // Re-assert 100% here: the panel scales to fit, never scrolls.
+        this.style.width = "100%"; this.style.height = "100%";
+        this.style.overflow = "hidden";
+        for (let el = this.parentElement; el; el = el.parentElement)
+            el.style.overflow = "hidden";
+        if (document.body) document.body.style.overflow = "hidden";
+        if (document.documentElement) document.documentElement.style.overflow = "hidden";
         this.fitToWindow();
         this.buildLabels?.();
         this.patchConnection.addAllParameterListener (this.parameterListener);

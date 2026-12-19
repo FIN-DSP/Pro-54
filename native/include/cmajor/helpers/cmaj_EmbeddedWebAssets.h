@@ -2890,7 +2890,7 @@ struct EmbeddedWebAssets
         "    {\n"
         "        super();\n"
         "        this.view = view;\n"
-        "        this.setAttribute (\"style\", \"display: block; position: relative; width: 100%; height: 100%; overflow: visible; transform-origin: 0% 0%;\");\n"
+        "        this.setAttribute (\"style\", \"display: block; position: relative; width: 100%; height: 100%; overflow: hidden; transform-origin: 0% 0%;\");\n"
         "    }\n"
         "\n"
         "    connectedCallback()\n"
