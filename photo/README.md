@@ -1,0 +1,17 @@
+# Pro-54 — Photo Edition
+
+The photo-realistic edition of the FIN-DSP Pro-54 redistribution: same
+GPLv3 DSP, preset bank and 73 bound controls as the 2D edition at the
+repository root, with a completely different skin aesthetic — photographic
+knurled knobs, machined caps, bevelled buttons, recessed wheels, brushed
+metal sections and photo-grade ivory/ebony keys.
+
+Skin selector (top-right) offers 69 skins: FIN-DSP, CTPVerse, the 66
+CTPVerse site themes, and **Porcelain Teardrop Face** artwork.
+
+Load `Pro54.cmajorpatch` in the Cmajor plugin or `cmaj` player.
+GPLv3 — see [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).
+Not affiliated with Native Instruments or Sequential.
+
+![Pro-54 Photo, FIN-DSP skin](docs/pro-54-photo-fin-dsp.png)
+![Pro-54 Photo, Porcelain Teardrop Face](docs/pro-54-photo-porcelain-face.png)

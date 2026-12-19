@@ -11,12 +11,42 @@ preset bank. The DSP is a fairly direct port of a never-released internal
 C++ port of the original synth; the GUI was recreated in HTML/JavaScript
 using mostly salvaged low-res bitmaps.
 
+## Two editions — same synth, completely different skins
+
+This repository deliberately keeps **two editions of the same batch**
+side by side. The DSP, preset bank and all 73 bound controls are
+identical; what differs completely is the skin aesthetic:
+
+- **2D edition** (repository root, release
+  [v1.0.0](https://github.com/FIN-DSP/Pro-54/releases/tag/v1.0.0)) —
+  flat CSS-drawn interface with the FIN-DSP/CTPVerse skin selector
+  (68 themes). Light, clean, vector-flat.
+- **[Photo edition](photo/)** (release
+  [v1.1.0-photo](https://github.com/FIN-DSP/Pro-54/releases/tag/v1.1.0-photo)) —
+  photo-realistic panel: photographic knurled knobs, machined caps,
+  bevelled buttons, recessed wheels, brushed metal, photo-grade
+  ivory/ebony keys, plus the **Porcelain Teardrop Face** artwork skin
+  (69 skins total).
+
+We kept both because the two looks serve different players: some want a
+flat, fast, themeable 2D panel; others want the instrument to look like
+hardware on the desk. Neither replaces the other.
+
 ## Downloads
 
-See [Releases](../../releases) for Linux and Windows builds (VST3 +
-standalone where the build succeeds, otherwise the Cmajor patch bundle).
-You can also load `Pro54.cmajorpatch` directly in the Cmajor plugin or
-play it with the `cmaj` command-line tool.
+2D edition:
+[Linux](releases/Pro-54-linux-x64.zip) ·
+[Windows](releases/Pro-54-windows-x64.zip) ·
+[Release v1.0.0](https://github.com/FIN-DSP/Pro-54/releases/tag/v1.0.0)
+
+Photo edition:
+[Linux](releases/Pro-54-photo-linux-x64.zip) ·
+[Windows](releases/Pro-54-photo-windows-x64.zip) ·
+[Release v1.1.0-photo](https://github.com/FIN-DSP/Pro-54/releases/tag/v1.1.0-photo)
+
+Bundles are Cmajor patch releases: load `Pro54.cmajorpatch` in the
+Cmajor plugin or play it with the `cmaj` command-line tool; INSTALL.txt
+in each bundle has native VST3 build steps.
 
 ## License
 
@@ -34,7 +64,7 @@ used here only descriptively to identify what the original instrument
 emulated. FIN-DSP is not the author of Pro-54; credit belongs to
 Cmajor Software Ltd and the original authors.
 
-## Skin
+## Skin (2D edition)
 
 Updated FIN-DSP/CTPVerse GUI: the original Prophet-5/Pro-53 bitmap skin
 (background, knobs, buttons, wheels, digits) has been removed from this
