@@ -916,7 +916,8 @@ protected:
             patchWebViewHolder = choc::ui::createJUCEWebViewHolder (patchWebView->getWebView());
             patchWebViewHolder->setSize ((int) patchWebView->width, (int) patchWebView->height);
 
-            setResizeLimits (250, 160, 32768, 32768);
+            setResizeLimits (572, 288, 2286, 1152);
+            getConstrainer()->setFixedAspectRatio (1143.0 / 576.0); // Pro-54 panel 762x384
 
             lookAndFeel.setColour (juce::TextEditor::outlineColourId, juce::Colours::transparentBlack);
             lookAndFeel.setColour (juce::TextEditor::backgroundColourId, juce::Colours::transparentBlack);
@@ -981,7 +982,7 @@ protected:
                 patchWebView->update (derivePatchViewSize (owner));
                 patchWebViewHolder->setSize ((int) patchWebView->width, (int) patchWebView->height);
 
-                setResizable (patchWebView->resizable, false);
+                setResizable (patchWebView->resizable, true); // bottom-right corner resizer
 
                 addAndMakeVisible (*patchWebViewHolder);
                 childBoundsChanged (nullptr);
@@ -994,7 +995,7 @@ protected:
                 patchWebViewHolder->setVisible (false);
 
                 setSize (defaultWidth, defaultHeight);
-                setResizable (true, false);
+                setResizable (true, true);
             }
 
             if (forceReload)

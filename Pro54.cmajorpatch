@@ -1,23 +1,23 @@
 {
-    "CmajorVersion": 1,
-    "ID": "dev.cmajor.examples.pro54",
-    "version": "1.0",
-    "name": "Pro-54",
-    "description": "GPLv3 Cmajor Pro-54 with FIN-DSP/CTPVerse themed GUI; not affiliated with Native Instruments or Sequential",
-    "category": "generator",
-    "manufacturer": "FIN-DSP (GPLv3 redistribution)",
-    "URL": "https://github.com/cmajor-lang/cmajor/tree/main/examples/patches/Pro54",
-    "isInstrument": true,
-    "plugin": {
-        "manufacturerCode": "Cmaj",
-        "pluginCode": "Pr54"
-    },
-    "source": "Pro54.cmajor",
-    "worker": "worker/worker.js",
-    "view": {
-        "src": "gui/index.js",
-        "width": 1143,
-        "height": 537,
-        "resizable": true
-    }
+  "CmajorVersion": 1,
+  "ID": "dev.cmajor.examples.pro54",
+  "version": "1.0",
+  "name": "Pro-54",
+  "description": "GPLv3 Cmajor Pro-54 with FIN-DSP/CTPVerse themed GUI; not affiliated with Native Instruments or Sequential",
+  "category": "generator",
+  "manufacturer": "FIN-DSP (GPLv3 redistribution)",
+  "URL": "https://github.com/cmajor-lang/cmajor/tree/main/examples/patches/Pro54",
+  "isInstrument": true,
+  "plugin": {
+    "manufacturerCode": "Cmaj",
+    "pluginCode": "Pr54"
+  },
+  "source": "Pro54.cmajor",
+  "worker": "worker/worker.js",
+  "view": {
+    "src": "gui/index.js",
+    "width": 1143,
+    "height": 576,
+    "resizable": true
+  }
 }
